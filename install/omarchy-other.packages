@@ -44,8 +44,7 @@ broadcom-wl-dkms
 # Apple Intel Macs (T2, FaceTime HD, SPI keyboard)
 apple-bcm-firmware-fetcher
 apple-t2-audio-config
-linux-t2
-linux-t2-headers
+t2bce-stack-dkms
 t2fanrd
 facetimehd-dkms
 facetimehd-firmware-fetcher
