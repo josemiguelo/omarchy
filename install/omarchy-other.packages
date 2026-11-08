@@ -43,9 +43,14 @@ broadcom-wl-dkms
 
 # Apple Intel Macs (T2, FaceTime HD, SPI keyboard)
 apple-bcm-firmware-fetcher
-apple-t2-audio-config
+t2-dkms-guard
+t2-fan-control
+t2bce-audio-ucm
 t2bce-stack-dkms
-t2fanrd
+t2sbs-dkms
+t2smc-dkms
+t2smp-dkms
+t2thunderbolt-dkms
 facetimehd-dkms
 facetimehd-firmware-fetcher
 macbook12-spi-driver-dkms
