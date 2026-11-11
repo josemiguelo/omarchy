@@ -12,7 +12,7 @@ calls="$test_tmp/calls.log"
 modprobe_dir="$test_tmp/modprobe.d"
 sys_module="$test_tmp/sys-module"
 conf="$modprobe_dir/omarchy-toprow.conf"
-mkdir -p "$stub_bin" "$modprobe_dir" "$sys_module/hid_asus" "$sys_module/hid_apple/parameters"
+mkdir -p "$stub_bin" "$modprobe_dir" "$sys_module/hid_asus" "$sys_module/hid_apple/parameters" "$test_tmp/pci-pc"
 printf '3\n' >"$sys_module/hid_apple/parameters/fnmode"
 
 cat >"$stub_bin/omarchy-hw-aarch64-apple" <<'SH'
@@ -117,7 +117,7 @@ if unshare --user --map-root-user --mount true 2>/dev/null; then
   printf '2\n' >"$apple_only/hid_apple/parameters/fnmode"
   rm -f "$conf" "$modprobe_dir/hid_asus.conf"
   : >"$calls"
-  OMARCHY_MODPROBE_DIR="$modprobe_dir" OMARCHY_SYS_MODULE="$apple_only" \
+  OMARCHY_MODPROBE_DIR="$modprobe_dir" OMARCHY_SYS_MODULE="$apple_only" OMARCHY_PCI_DEVICES_PATH="$test_tmp/pci-pc" \
     OMARCHY_TOPROW_REBUILD_PENDING="$test_tmp/rebuild-pending" PATH="$stub_bin:$ROOT/bin:$PATH" TEST_LOG="$calls" \
     unshare --user --map-root-user --mount bash -euc '
       mount --bind "$1" "$1"
@@ -142,3 +142,25 @@ if unshare --user --map-root-user --mount true 2>/dev/null; then
 else
   skip "read-only sysfs regression needs unprivileged mount namespaces"
 fi
+
+# Setup leaves a T2 Mac's top row alone: its Touch Bar keyboard keeps
+# hid_apple's default mode, for Fn+arrows and Fn+Backspace.
+t2_pci="$test_tmp/pci-t2/0000:04:00.1"
+mkdir -p "$t2_pci" "$test_tmp/t2-bin"
+printf '0x106b\n' >"$t2_pci/vendor"
+printf '0x1801\n' >"$t2_pci/device"
+cat >"$test_tmp/t2-bin/omarchy-device-keyboard-toprow" <<'SH'
+#!/bin/bash
+echo "toprow $*" >>"$TEST_LOG"
+SH
+chmod +x "$test_tmp/t2-bin/omarchy-device-keyboard-toprow"
+fkeys() {
+  : >"$calls"
+  OMARCHY_MODPROBE_DIR="$test_tmp/fkeys-modprobe.d" OMARCHY_PCI_DEVICES_PATH="$1" \
+    PATH="$test_tmp/t2-bin:$stub_bin:$ROOT/bin:$PATH" TEST_LOG="$calls" bash "$ROOT/install/hardware/fix-fkeys.sh"
+}
+fkeys "$test_tmp/pci-t2"
+[[ ! -s $calls ]] || fail "setup leaves a T2 Mac's top row alone" "$(cat "$calls")"
+fkeys "$test_tmp/pci-pc"
+[[ $(<"$calls") == "toprow mediakeys --no-rebuild" ]] || fail "setup still sets media keys on other machines" "$(cat "$calls")"
+pass "setup leaves a T2 Mac's top row alone"
