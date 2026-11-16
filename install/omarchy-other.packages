@@ -75,7 +75,7 @@ t2bce-stack-dkms
 t2sbs-dkms
 t2smc-dkms
 t2smp-dkms
-t2thunderbolt-dkms
+t2-thunderbolt-dkms
 facetimehd-dkms
 facetimehd-firmware-fetcher
 macbook12-spi-driver-dkms
