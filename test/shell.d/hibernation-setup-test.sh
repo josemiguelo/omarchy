@@ -10,7 +10,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 # omarchy-boot-rebuild on a Limine machine, pointed at the scratch directory.
 rtmp=$(mktemp -d)
 trap 'rm -rf "$rtmp"' EXIT
-mkdir -p "$rtmp/bin" "$rtmp/sys" "$rtmp/sleep"
+mkdir -p "$rtmp/bin" "$rtmp/sys" "$rtmp/sleep" "$rtmp/pci"
 sed -e "s|/sys/power/|$rtmp/sys/|g" \
   -e "s|/etc/mkinitcpio.conf.d|$rtmp/mkinitcpio.conf.d|g" \
   -e "s|/etc/fstab|$rtmp/fstab|g" \
@@ -85,8 +85,20 @@ setup() {
   env PATH="$rtmp/bin:$ROOT/bin:$PATH" SWAP_FILE_PATH="$rtmp/swapfile" SWAP_SOURCE="$SWAP_SOURCE" SWAP_UUID="${SWAP_UUID-$uuid}" \
     OMARCHY_BOOT_LIMINE_DROPINS="$rtmp/limine-entry-tool.d" OMARCHY_BOOT_CMDLINE_DIR="$rtmp/cmdline.d" \
     DROP_IN="$drop_in" REBUILD_LOG="$rtmp/rebuilds" REBUILD_RESULT="${REBUILD_RESULT:-ok}" \
-    bash "$rtmp/setup" "$@" >"$rtmp/out" 2>&1
+    OMARCHY_PCI_DEVICES_PATH="${PCI:-$rtmp/pci}" bash "$rtmp/setup" "$@" >"$rtmp/out" 2>&1
 }
+
+# A T2 Mac (the T2 bridge, 106b:1801) is skipped before anything is set up:
+# hibernation hangs or comes back broken there.
+machine
+mkdir -p "$rtmp/pci-t2/0000:04:00.1"
+printf '0x106b\n' >"$rtmp/pci-t2/0000:04:00.1/vendor"
+printf '0x1801\n' >"$rtmp/pci-t2/0000:04:00.1/device"
+PCI="$rtmp/pci-t2" SWAP_SOURCE="/dev/nvme0n1p2[/@]" setup --force || fail "a T2 Mac's skip is nonfatal" "$(<"$rtmp/out")"
+[[ $(<"$rtmp/out") == "Skipping hibernation setup (not supported on T2 Macs)" &&
+  ! -e $drop_in && ! -e $rtmp/mkinitcpio.conf.d && ! -s $rtmp/rebuilds ]] ||
+  fail "a T2 Mac skips hibernation setup" "$(<"$rtmp/out")"
+pass "a T2 Mac skips hibernation setup"
 
 # Lockdown leaves image_size present but removes disk from the sleep states.
 machine
