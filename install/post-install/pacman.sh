@@ -43,3 +43,7 @@ if [[ -f $OMARCHY_PATH/etc-overrides/cups-cups-files.conf && -f /etc/cups/cups-f
   install -m 0640 -o root -g cups "$OMARCHY_PATH/etc-overrides/cups-cups-files.conf" /etc/cups/cups-files.conf
   rm -f /etc/cups/cups-files.conf.pacnew
 fi
+
+# Hardware repositories that must survive the restore above (T2 Macs'
+# [t2-arch-packages]): omarchy-apply-pacman writes the channel's templates only.
+source "$OMARCHY_INSTALL/hardware/pacman.sh"
