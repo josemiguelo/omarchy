@@ -1,6 +1,6 @@
 # Hardware-specific pacman repository extensions that must survive the final
 # pacman.conf restore.
-if lspci -nn | grep "106b:180[12]" >/dev/null; then
+if omarchy-hw-pci 106b:1801 106b:1802; then
   # KaiT2en T2 drivers and tools for linux-omarchy (install/hardware/apple/fix-t2.sh),
   # and apple-bcm-firmware-fetcher (the Wi-Fi/Bluetooth firmware), taken over
   # from the unsigned [arch-mact2]. Signed; the key comes from
