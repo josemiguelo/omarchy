@@ -68,11 +68,11 @@ run_logged "$OMARCHY_INSTALL/hardware/pacman.sh"
 run_logged "$OMARCHY_INSTALL/hardware/apple/fix-t2.sh"
 run_logged "$OMARCHY_INSTALL/hardware/apple/fix-brcmfmac-supplicant.sh"
 run_logged "$OMARCHY_INSTALL/hardware/apple/fix-facetimehd.sh"
-# Not fix-mbp16-1-gpu-order.sh: it loads the kernel's apple_gmux from the
-# initramfs with apple_gmux.force_igd=1, and on T2 Macs t2gmux-dkms replaces
-# apple_gmux (its modprobe rule steps aside only when t2gmux is in the same
-# image), so apple_gmux would take the gmux from t2gmux: no dGPU power-off, and
-# force_igd over the T2 panel's boot GPU. t2-boot-gpu picks the boot GPU there.
+# Not fix-mbp16-1-gpu-order.sh: it puts the panel on Intel by loading the
+# kernel's apple_gmux from the initramfs with apple_gmux.force_igd=1. On T2 Macs
+# t2gmux-dkms replaces apple_gmux and puts t2gmux in the initramfs, where its
+# modprobe rule keeps apple_gmux off, so force_igd would do nothing; and
+# t2-boot-gpu picks the boot GPU there (Apple's gpu-power-prefs).
 
 # These write boot settings and build nothing, like n1x.sh: the installer's
 # final limine-update builds the UKIs, and an image's first boot rebuilds once
