@@ -29,9 +29,8 @@ if omarchy-hw-pci 106b:1801 106b:1802; then
   #                        LE advertisements, so LE keyboards and mice never show up)
   #   t2-fan-control       fan daemon on t2smc, replaces t2fanrd (the T2 panel's
   #                        Fans tab)
-  #   t2-smc-control       the T2 panel's Battery tab and t2-smc-gaugingd, which
-  #                        lifts a battery charge
-  #                        limit for a full charge when the gauge needs one to
+  #   t2-smc-control       t2-smc-gaugingd, which lifts a battery charge limit
+  #                        for a full charge when the gauge needs one to
   #                        recalibrate, as macOS does
   #   apple-t2-audio-ucm   ALSA UCM profiles for snd_apple_t2
   #   t2-trackpad-actuator-dkms, t2-force-click
